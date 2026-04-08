@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vida Ideal" />
+  <meta name="theme-color" content="#0f0f1a" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Vida Ideal RPG</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #0f0f1a; --bg2: #16213e; --bgc: #1a1a2e;
+      --gold: #FFB700; --green: #00d84f; --blue: #00b4ff;
+      --purple: #c400ff; --red: #ff4444; --silver: #e0e0e0;
+      --txt: #f0f0f0; --muted: #8899aa; --border: rgba(255,255,255,0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+    html, body { height: 100%; background: var(--bg); font-family: -apple-system, system-ui, sans-serif; color: var(--txt); overflow: hidden; }
+    #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 480px; margin: 0 auto; background: var(--bg); position: relative; }
+
+    /* SCREENS */
+    .screens { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-top: var(--safe-top); }
+    .screen { display: none; padding: 16px 16px 20px; }
+    .screen.on { display: block; }
+
+    /* NAV */
+    nav { display: flex; background: var(--bgc); border-top: 0.5px solid var(--border); padding-bottom: var(--safe-bot); flex-shrink: 0; }
+    .nb { flex: 1; padding: 10px 4px 8px; background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 10px; transition: color .2s; }
+    .nb.on { color: var(--gold); }
+    .ni { font-size: 18px; line-height: 1; }
+
+    /* HEADER */
+    .hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-top: 4px; }
+    .hdr h1 { font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); }
+
+    /* CARD */
+    .card { background: var(--bgc); border: 0.5px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 11px; }
+    .ct { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+
+    /* PLAYER */
+    .phero { display: flex; align-items: center; gap: 13px; }
+    .ava { width: 60px; height: 60px; border-radius: 50%; background: var(--bg2); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+    .pname { font-size: 18px; font-weight: 600; }
+    .ptitle { font-size: 10px; color: var(--gold); margin-bottom: 5px; }
+    .xbw { height: 7px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+    .xb { height: 100%; background: var(--gold); border-radius: 4px; transition: width .5s; }
+    .xl { font-size: 10px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; }
+    .sgrid { display: grid; grid-template-columns: repeat(4,1fr); gap: 7px; margin-bottom: 11px; }
+    .sc { background: rgba(255,255,255,0.04); border-radius: 8px; padding: 9px 4px; text-align: center; border: 0.5px solid var(--border); }
+    .sv { font-size: 16px; font-weight: 600; }
+    .sl { font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+    /* ATTRS */
+    .arow { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+    .aicon { font-size: 14px; width: 20px; text-align: center; flex-shrink: 0; }
+    .aname { font-size: 11px; width: 72px; flex-shrink: 0; }
+    .abw { flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+    .ab { height: 100%; border-radius: 3px; transition: width .7s; }
+    .av { font-size: 11px; font-weight: 600; width: 26px; text-align: right; }
+
+    /* MISSIONS */
+    .mitem { background: var(--bgc); border: 0.5px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 9px; }
+    .mitem.locked-by { opacity: 0.5; }
+    .mhdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px; margin-bottom: 5px; }
+    .mname { font-size: 13px; font-weight: 600; line-height: 1.3; flex: 1; }
+    .mtype { font-size: 10px; padding: 2px 7px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+    .tm { background: rgba(255,68,68,0.18); color: var(--red); }
+    .ts { background: rgba(0,180,255,0.18); color: var(--blue); }
+    .tf { background: rgba(0,216,79,0.18); color: var(--green); }
+    .td { background: rgba(196,0,255,0.18); color: var(--purple); }
+    .mdesc { font-size: 11px; color: var(--muted); margin-bottom: 7px; line-height: 1.4; }
+    .mrews { display: flex; gap: 5px; flex-wrap: wrap; }
+    .rp { font-size: 10px; padding: 2px 7px; border-radius: 10px; background: rgba(255,183,0,0.13); color: var(--gold); }
+    .pbw { height: 4px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+    .pb { height: 100%; border-radius: 2px; background: var(--green); transition: width .5s; }
+    .cbtn { width: 100%; padding: 8px; margin-top: 9px; background: rgba(0,216,79,0.13); border: 0.5px solid var(--green); border-radius: 7px; color: var(--green); font-size: 12px; cursor: pointer; }
+    .xbtn { width: 100%; padding: 7px; margin-top: 5px; background: rgba(255,68,68,0.1); border: 0.5px solid var(--red); border-radius: 7px; color: var(--red); font-size: 11px; cursor: pointer; }
+    .lock-banner { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 11px; color: var(--muted); background: rgba(255,255,255,0.04); border-radius: 7px; padding: 6px 10px; }
+    .date-badge { font-size: 10px; color: var(--muted); margin-top: 5px; }
+    .penalty-info { background: rgba(255,68,68,0.07); border: 0.5px solid rgba(255,68,68,0.22); border-radius: 7px; padding: 7px 10px; margin-top: 6px; font-size: 10px; color: var(--red); }
+    .streak-bonus { background: rgba(0,216,79,0.07); border: 0.5px solid rgba(0,216,79,0.22); border-radius: 7px; padding: 6px 10px; margin-top: 6px; font-size: 10px; color: var(--green); }
+
+    /* FILTERS */
+    .frow { display: flex; gap: 5px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .frow::-webkit-scrollbar { display: none; }
+    .fbut { padding: 4px 12px; border-radius: 20px; border: 0.5px solid var(--border); background: transparent; color: var(--muted); font-size: 10px; cursor: pointer; white-space: nowrap; }
+    .fbut.on { background: var(--gold); border-color: var(--gold); color: #000; }
+
+    /* SHOP */
+    .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .shop-item { background: var(--bgc); border: 0.5px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .shop-item.owned { border-color: rgba(0,216,79,0.3); }
+    .sicon { font-size: 26px; margin-bottom: 6px; }
+    .sname { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+    .sdesc { font-size: 10px; color: var(--muted); margin-bottom: 7px; line-height: 1.35; }
+    .sprice { font-size: 11px; color: var(--gold); margin-bottom: 7px; }
+    .sbuy { width: 100%; padding: 6px; background: rgba(255,183,0,0.15); border: 0.5px solid var(--gold); border-radius: 7px; color: var(--gold); font-size: 11px; cursor: pointer; }
+    .sbuy:disabled { opacity: 0.4; cursor: default; }
+    .sbuy.act { background: rgba(0,216,79,0.13); border-color: var(--green); color: var(--green); cursor: default; }
+    .gold-bar { display: flex; align-items: center; gap: 10px; background: rgba(255,183,0,0.08); border: 0.5px solid rgba(255,183,0,0.22); border-radius: 9px; padding: 10px 13px; margin-bottom: 13px; }
+
+    /* BOSSES */
+    .bcard { border-radius: 11px; padding: 14px; margin-bottom: 11px; border: 0.5px solid var(--border); }
+    .bcard.available { border-color: rgba(255,68,68,0.3); background: rgba(255,68,68,0.04); }
+    .bcard.in_progress { border-color: rgba(255,183,0,0.35); background: rgba(255,183,0,0.04); }
+    .bcard.defeated { border-color: rgba(0,216,79,0.3); background: rgba(0,216,79,0.03); }
+    .bcard.locked { background: var(--bgc); opacity: 0.4; }
+    .bhpw { height: 5px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; margin: 6px 0; }
+    .bhp { height: 100%; background: var(--red); border-radius: 3px; transition: width .7s; }
+
+    /* DIARY */
+    .dentry { background: var(--bgc); border: 0.5px solid var(--border); border-radius: 9px; padding: 11px; margin-bottom: 9px; }
+    .ddate { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+    .devent { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+    .drefl { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    textarea { width: 100%; background: rgba(255,255,255,0.04); border: 0.5px solid var(--border); border-radius: 8px; padding: 10px; color: var(--txt); font-size: 13px; resize: none; font-family: inherit; }
+    textarea:focus { outline: none; border-color: rgba(255,183,0,0.4); }
+
+    /* COMPANION */
+    .compbox { background: rgba(196,0,255,0.05); border: 0.5px solid rgba(196,0,255,0.28); border-radius: 11px; padding: 13px; margin-bottom: 10px; }
+    .compname { font-size: 10px; color: var(--purple); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+    .compmsg { font-size: 12px; line-height: 1.55; min-height: 36px; }
+    .aibtn { width: 100%; padding: 10px; background: rgba(196,0,255,0.1); border: 0.5px solid rgba(196,0,255,0.35); border-radius: 8px; color: var(--purple); font-size: 12px; cursor: pointer; margin-top: 8px; }
+    .bluebtn { width: 100%; padding: 10px; background: rgba(0,180,255,0.08); border: 0.5px solid rgba(0,180,255,0.35); border-radius: 8px; color: var(--blue); font-size: 12px; cursor: pointer; margin-top: 7px; }
+
+    /* NOTIF */
+    .notif { position: fixed; top: calc(var(--safe-top) + 12px); left: 50%; transform: translateX(-50%); background: var(--bgc); border-radius: 9px; padding: 9px 16px; font-size: 12px; z-index: 999; opacity: 0; transition: opacity .3s; max-width: 300px; text-align: center; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .notif.s { border: 0.5px solid var(--green); color: var(--green); opacity: 1; }
+    .notif.w { border: 0.5px solid var(--red); color: var(--red); opacity: 1; }
+    .notif.i { border: 0.5px solid var(--gold); color: var(--gold); opacity: 1; }
+
+    /* MODALS */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; align-items: flex-end; justify-content: center; padding-bottom: var(--safe-bot); }
+    .overlay.on { display: flex; }
+    .modal { background: var(--bgc); border: 0.5px solid var(--border); border-radius: 16px 16px 0 0; padding: 20px 18px; width: 100%; max-width: 480px; max-height: 80vh; overflow-y: auto; }
+    .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+    .mbtns { display: flex; gap: 9px; margin-top: 14px; }
+    .mbcancel { flex: 1; padding: 10px; background: transparent; border: 0.5px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 13px; cursor: pointer; }
+    .mbconfirm { flex: 1; padding: 10px; background: rgba(255,68,68,0.18); border: 0.5px solid var(--red); border-radius: 8px; color: var(--red); font-size: 13px; cursor: pointer; }
+    .mbpurple { flex: 1; padding: 10px; background: rgba(196,0,255,0.15); border: 0.5px solid rgba(196,0,255,0.4); border-radius: 8px; color: var(--purple); font-size: 13px; cursor: pointer; }
+    .gmresult { background: rgba(255,255,255,0.03); border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 12px; line-height: 1.6; max-height: 200px; overflow-y: auto; display: none; }
+
+    /* LEVEL UP */
+    .luo { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 600; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .luo.on { display: flex; }
+
+    /* BADGES */
+    .bgrid { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; }
+    .bi { text-align: center; padding: 8px 4px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 0.5px solid var(--border); }
+    .bi.earned { background: rgba(255,183,0,0.07); border-color: rgba(255,183,0,0.28); }
+    .binm { font-size: 9px; color: var(--muted); margin-top: 3px; line-height: 1.2; }
+    .bi.earned .binm { color: var(--gold); }
+
+    /* INSTALL BANNER */
+    .install-banner { background: rgba(0,180,255,0.08); border: 0.5px solid rgba(0,180,255,0.3); border-radius: 10px; padding: 11px 13px; margin-bottom: 11px; display: flex; align-items: center; gap: 10px; }
+    .install-banner button { padding: 6px 14px; background: rgba(0,180,255,0.18); border: 0.5px solid var(--blue); border-radius: 7px; color: var(--blue); font-size: 11px; cursor: pointer; white-space: nowrap; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="notif" id="notif"></div>
+
+  <!-- LEVEL UP -->
+  <div class="luo" id="luo">
+    <div style="font-size:48px">⚔️</div>
+    <div style="font-size:28px;font-weight:600;color:var(--gold)" id="lut">¡NIVEL UP!</div>
+    <div style="font-size:14px;color:var(--muted)" id="lus">Nivel 2</div>
+    <button style="padding:12px 32px;background:var(--gold);border:none;border-radius:10px;color:#000;font-size:14px;cursor:pointer;font-weight:600" onclick="closeLU()">¡Continuar!</button>
+  </div>
+
+  <!-- PENALTY MODAL -->
+  <div class="overlay" id="pmo">
+    <div class="modal">
+      <div class="modal-title" style="color:var(--red)">☠️ Abandonar Misión</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6" id="pmdesc"></div>
+      <div class="mbtns">
+        <button class="mbcancel" onclick="closePenalty()">Cancelar</button>
+        <button class="mbconfirm" onclick="confirmFail()">Confirmar fallo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERATE MISSIONS MODAL -->
+  <div class="overlay" id="gmo">
+    <div class="modal">
+      <div class="modal-title" style="color:var(--purple)">✦ Generar Misiones con IA</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:9px;line-height:1.5">Describe tu situación actual. Ejemplo: "Me mudé a Guadalajara, empecé a trabajar en startup, quiero conectar con gente local"</div>
+      <textarea id="gminput" rows="3" placeholder="¿Qué está pasando en tu vida ahora mismo?"></textarea>
+      <div class="mbtns">
+        <button class="mbcancel" onclick="closeGenModal()">Cancelar</button>
+        <button class="mbpurple" id="gmbtn" onclick="generateMissions()">✦ Generar</button>
+      </div>
+      <div class="gmresult" id="gmresult"></div>
+    </div>
+  </div>
+
+  <div class="screens" id="screens">
+
+    <!-- HOME -->
+    <div class="screen on" id="s-home">
+      <div class="hdr">
+        <div>
+          <h1>Vida Ideal RPG</h1>
+          <div style="font-size:10px;color:var(--muted)" id="dquote">Tu viaje épico comienza hoy.</div>
+        </div>
+        <div style="font-size:10px;color:var(--muted);text-align:right" id="ddate"></div>
+      </div>
+
+      <div id="install-banner-wrap"></div>
+
+      <div class="card">
+        <div class="phero">
+          <div class="ava">⚔️</div>
+          <div style="flex:1">
+            <div class="pname" id="h-name">Emiliano</div>
+            <div class="ptitle" id="h-title">Aventurero Novato</div>
+            <div class="xbw"><div class="xb" id="h-xpbar" style="width:0%"></div></div>
+            <div class="xl"><span id="h-xpc">0 XP</span><span>Nv.<span id="h-lvl">1</span></span><span id="h-xpm">100 XP</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sgrid">
+        <div class="sc"><div class="sv" id="s-hp" style="color:var(--green)">100</div><div class="sl">HP</div></div>
+        <div class="sc"><div class="sv" id="s-str" style="color:var(--red)">0🔥</div><div class="sl">Racha</div></div>
+        <div class="sc"><div class="sv" id="s-gld" style="color:var(--gold)">0</div><div class="sl">Oro</div></div>
+        <div class="sc"><div class="sv" id="s-lvl2" style="color:var(--blue)">1</div><div class="sl">Nivel</div></div>
+      </div>
+
+      <div class="card"><div class="ct">Atributos</div><div id="h-attrs"></div></div>
+
+      <div class="compbox">
+        <div class="compname">🤖 Narrador del Sistema</div>
+        <div id="h-comp" class="compmsg" style="color:var(--muted);font-style:italic">Consultando los astros...</div>
+      </div>
+      <button class="aibtn" onclick="getAI()">✦ Consejo del Narrador</button>
+      <button class="bluebtn" onclick="openGenModal()">🗺️ Generar Misiones según mi vida actual</button>
+    </div>
+
+    <!-- MISIONES -->
+    <div class="screen" id="s-missions">
+      <div class="hdr"><h1>Misiones</h1><div style="font-size:10px;color:var(--muted)" id="m-pending"></div></div>
+      <div class="frow">
+        <button class="fbut on" onclick="filterM('all',this)">Todas</button>
+        <button class="fbut" onclick="filterM('main',this)">Principales</button>
+        <button class="fbut" onclick="filterM('side',this)">Secundarias</button>
+        <button class="fbut" onclick="filterM('freedom',this)">Libertad</button>
+        <button class="fbut" onclick="filterM('discovery',this)">Descubrimiento</button>
+      </div>
+      <div id="mlist"></div>
+    </div>
+
+    <!-- TIENDA -->
+    <div class="screen" id="s-shop">
+      <div class="hdr"><h1>Tienda</h1></div>
+      <div class="gold-bar">
+        <span style="font-size:22px">🪙</span>
+        <div>
+          <div style="font-size:20px;font-weight:600;color:var(--gold)" id="shop-gold">0</div>
+          <div style="font-size:10px;color:var(--muted)">Oro disponible</div>
+        </div>
+      </div>
+      <div class="shop-grid" id="shopgrid"></div>
+    </div>
+
+    <!-- PROGRESO -->
+    <div class="screen" id="s-progress">
+      <div class="hdr"><h1>Progreso</h1></div>
+      <div class="card"><div class="ct">Radar de Atributos</div><div style="display:flex;justify-content:center"><canvas id="radar" width="260" height="220"></canvas></div></div>
+      <div class="card"><div class="ct">Atributos</div><div id="p-attrs"></div></div>
+      <div class="card"><div class="ct">Insignias</div><div class="bgrid" id="badges"></div></div>
+    </div>
+
+    <!-- BOSSES -->
+    <div class="screen" id="s-bosses">
+      <div class="hdr"><h1>Jefes Finales</h1></div>
+      <div id="blist"></div>
+    </div>
+
+    <!-- DIARIO -->
+    <div class="screen" id="s-diary">
+      <div class="hdr"><h1>Diario del Héroe</h1></div>
+      <div class="card">
+        <div class="ct">Nueva Reflexión</div>
+        <textarea id="diaryinput" rows="3" placeholder="¿Qué aprendiste hoy de ti mismo?"></textarea>
+        <button style="margin-top:8px;padding:8px 18px;background:rgba(0,180,255,0.13);border:0.5px solid var(--blue);border-radius:7px;color:var(--blue);font-size:12px;cursor:pointer" onclick="saveDiary()">Guardar +25 XP</button>
+      </div>
+      <div id="dentries"></div>
+    </div>
+
+  </div><!-- end .screens -->
+
+  <nav>
+    <button class="nb on" onclick="go('home',this)"><span class="ni">🏠</span><span>Inicio</span></button>
+    <button class="nb" onclick="go('missions',this)"><span class="ni">⚔️</span><span>Misiones</span></button>
+    <button class="nb" onclick="go('shop',this)"><span class="ni">🛒</span><span>Tienda</span></button>
+    <button class="nb" onclick="go('progress',this)"><span class="ni">📊</span><span>Stats</span></button>
+    <button class="nb" onclick="go('bosses',this)"><span class="ni">👹</span><span>Bosses</span></button>
+    <button class="nb" onclick="go('diary',this)"><span class="ni">📖</span><span>Diario</span></button>
+  </nav>
+</div>
+
+<script>
+const ATTRS = [
+  {key:'aventura',name:'Aventura',color:'#ff4444',icon:'🗺️'},
+  {key:'salud',name:'Salud',color:'#00d84f',icon:'💪'},
+  {key:'ingenieria',name:'Ingeniería',color:'#e0e0e0',icon:'⚙️'},
+  {key:'conexion',name:'Conexión',color:'#c400ff',icon:'🤝'},
+  {key:'claridad',name:'Claridad',color:'#00b4ff',icon:'🧠'},
+  {key:'legado',name:'Legado',color:'#FFB700',icon:'🏆'},
+];
+
+const SHOP_ITEMS = [
+  {id:'streak_shield',icon:'🛡️',name:'Escudo de Racha',desc:'Protege tu racha una vez si fallas.',price:150,type:'consumable'},
+  {id:'xp_boost',icon:'⚡',name:'Impulso XP x2',desc:'Duplica el XP de las próximas 3 misiones.',price:200,type:'consumable'},
+  {id:'hp_potion',icon:'🧪',name:'Poción HP +30',desc:'Restaura 30 HP instantáneamente.',price:80,type:'consumable'},
+  {id:'penalty_absorb',icon:'⚗️',name:'Absorbente',desc:'Cancela la próxima penalización.',price:120,type:'consumable'},
+  {id:'mission_skip',icon:'🔑',name:'Llave de Avance',desc:'Desbloquea una misión secuencial.',price:300,type:'consumable'},
+  {id:'xp_boost_perm',icon:'🌟',name:'Sabiduría Pasiva',desc:'Permanente: +10% XP en Claridad.',price:500,type:'permanent'},
+  {id:'double_attr',icon:'💎',name:'Enfoque Doble',desc:'Permanente: Salud da doble atributo.',price:600,type:'permanent'},
+  {id:'streak_x25',icon:'🔥',name:'Llama Eterna',desc:'Permanente: rachas dan x2.5 XP.',price:800,type:'permanent'},
+];
+
+const addDays = (n) => { const d=new Date(); d.setDate(d.getDate()+n); return d.toLocaleDateString('es-MX',{day:'numeric',month:'short'}); };
+const todayFmt = () => new Date().toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+
+const MISSIONS = [
+  {id:'m001',name:'El Primer Viaje: Preparación',type:'main',attr:'aventura',attrPts:15,xp:150,gold:30,desc:'Planifica tu próximo destino y ahorra el presupuesto necesario.',target:1,dueDate:addDays(7),sequential:null,penaltyHp:20,penaltyGold:30,penaltyAttr:{aventura:5}},
+  {id:'m002',name:'El Primer Viaje: El Salto',type:'main',attr:'aventura',attrPts:25,xp:300,gold:50,desc:'Compra el boleto y sube a ese transporte. El momento es ahora.',target:1,dueDate:addDays(14),sequential:'m001',penaltyHp:25,penaltyGold:40,penaltyAttr:{aventura:8}},
+  {id:'m003',name:'El Primer Viaje: Reflexión Final',type:'main',attr:'legado',attrPts:20,xp:250,gold:40,desc:'Escribe qué aprendiste de ti mismo durante el viaje.',target:1,dueDate:addDays(21),sequential:'m002',penaltyHp:15,penaltyGold:20,penaltyAttr:{legado:5}},
+  {id:'m010',name:'El Gran Invento: Define el Problema',type:'main',attr:'ingenieria',attrPts:10,xp:100,gold:20,desc:'Identifica un problema ecológico real que quieras resolver con mecatrónica.',target:1,dueDate:addDays(5),sequential:null,penaltyHp:15,penaltyGold:25,penaltyAttr:{ingenieria:5}},
+  {id:'m011',name:'El Gran Invento: Boceto del Prototipo',type:'main',attr:'ingenieria',attrPts:20,xp:200,gold:35,desc:'Dibuja y documenta el diseño de tu solución.',target:1,dueDate:addDays(12),sequential:'m010',penaltyHp:20,penaltyGold:30,penaltyAttr:{ingenieria:8}},
+  {id:'m012',name:'El Gran Invento: Primer MVP',type:'main',attr:'ingenieria',attrPts:35,xp:500,gold:80,desc:'Construye una versión mínima funcional de tu invento.',target:1,dueDate:addDays(40),sequential:'m011',penaltyHp:30,penaltyGold:60,penaltyAttr:{ingenieria:12}},
+  {id:'s001',name:'Ejercicio 45 Min',type:'side',attr:'salud',attrPts:10,xp:50,gold:10,desc:'Una sesión completa de ejercicio físico. Sin excusas.',target:1,dueDate:todayFmt(),sequential:null,penaltyHp:10,penaltyGold:15,penaltyAttr:{salud:5}},
+  {id:'s002',name:'Meditación 10 Min',type:'side',attr:'claridad',attrPts:8,xp:30,gold:8,desc:'10 minutos de silencio y respiración consciente.',target:1,dueDate:todayFmt(),sequential:null,penaltyHp:5,penaltyGold:8,penaltyAttr:{claridad:3}},
+  {id:'s003',name:'Boceto de Invento',type:'side',attr:'ingenieria',attrPts:12,xp:60,gold:12,desc:'Plasma una idea técnica en papel.',target:1,dueDate:addDays(2),sequential:null,penaltyHp:8,penaltyGold:10,penaltyAttr:{ingenieria:4}},
+  {id:'s004',name:'Escribir en el Diario',type:'side',attr:'legado',attrPts:5,xp:25,gold:5,desc:'Reflexiona y documenta tu progreso del día.',target:1,dueDate:todayFmt(),sequential:null,penaltyHp:3,penaltyGold:5,penaltyAttr:{legado:2}},
+  {id:'s005',name:'Llamada Profunda',type:'side',attr:'conexion',attrPts:10,xp:45,gold:10,desc:'Llama a alguien importante. Sin distracciones, presencia total.',target:1,dueDate:addDays(3),sequential:null,penaltyHp:8,penaltyGold:12,penaltyAttr:{conexion:4}},
+  {id:'f001',name:'Día Sin Porno',type:'freedom',attr:'claridad',attrPts:10,xp:50,gold:15,desc:'24 horas limpio. Un día construye la semana.',target:1,dueDate:todayFmt(),sequential:null,penaltyHp:15,penaltyGold:20,penaltyAttr:{claridad:8,salud:5}},
+  {id:'f002',name:'Desintoxicación Digital',type:'freedom',attr:'salud',attrPts:15,xp:75,gold:20,desc:'12 horas sin redes sociales, series ni videojuegos.',target:1,dueDate:addDays(1),sequential:null,penaltyHp:12,penaltyGold:18,penaltyAttr:{salud:6}},
+  {id:'f003',name:'Sin Azúcar 7 Días',type:'freedom',attr:'salud',attrPts:25,xp:200,gold:40,desc:'Siete días sin dulces ni azúcar procesada.',target:7,dueDate:addDays(7),sequential:null,penaltyHp:20,penaltyGold:35,penaltyAttr:{salud:10}},
+  {id:'d001',name:'Habla con un Extraño',type:'discovery',attr:'conexion',attrPts:12,xp:75,gold:20,desc:'Una conversación real, mínimo 10 minutos, con alguien que no conoces.',target:1,dueDate:addDays(3),sequential:null,penaltyHp:8,penaltyGold:12,penaltyAttr:{conexion:5}},
+  {id:'d002',name:'Aprende Algo Nuevo',type:'discovery',attr:'ingenieria',attrPts:10,xp:60,gold:15,desc:'Aprende cualquier habilidad completamente nueva hoy.',target:1,dueDate:addDays(5),sequential:null,penaltyHp:6,penaltyGold:10,penaltyAttr:{ingenieria:4}},
+  {id:'d003',name:'Visita un Lugar Nuevo',type:'discovery',attr:'aventura',attrPts:15,xp:80,gold:20,desc:'Ve a un lugar que nunca hayas visitado.',target:1,dueDate:addDays(4),sequential:null,penaltyHp:10,penaltyGold:15,penaltyAttr:{aventura:6}},
+];
+
+const BOSSES = [
+  {id:'b001',name:'El Fantasma de la Duda',emoji:'👻',desc:'Tu impostor interno. Se debilita con actos de claridad y decisión.',attr:'claridad',defStatus:'available',xp:300,req:'Completa 5 misiones de Claridad'},
+  {id:'b002',name:'La Cadena de la Adicción',emoji:'🔗',desc:'La suma de todos tus vicios. Requiere libertad sostenida.',attr:'salud',defStatus:'locked',xp:400,req:'Nivel 5 + derrota El Fantasma'},
+  {id:'b003',name:'El Gigante Perezoso',emoji:'🦥',desc:'La procrastinación disfrazada de descanso.',attr:'ingenieria',defStatus:'locked',xp:300,req:'Completa "El Gran Invento: MVP"'},
+  {id:'b004',name:'El Viajero Perdido',emoji:'🧭',desc:'El miedo a soltar lo conocido. Solo se vence yendo.',attr:'aventura',defStatus:'locked',xp:300,req:'Completa "El Primer Viaje: Reflexión"'},
+  {id:'b005',name:'El Silencio Aislante',emoji:'🧊',desc:'El muro que construiste para protegerte.',attr:'conexion',defStatus:'locked',xp:350,req:'Conexión > 40'},
+  {id:'b006',name:'El Espejo Roto',emoji:'🪞',desc:'La imagen distorsionada de ti mismo.',attr:'salud',defStatus:'locked',xp:250,req:'Salud > 40'},
+  {id:'b007',name:'El Eco Sin Impacto',emoji:'📢',desc:'El miedo a que tu esfuerzo no importe.',attr:'legado',defStatus:'locked',xp:400,req:'Completa "El Gran Invento: MVP"'},
+];
+
+const BADGES_DEF = [
+  {id:'forja',emoji:'🔥',name:'Forjador',cond:s=>s.player.streak>=7},
+  {id:'mente',emoji:'🧠',name:'Mente Clara',cond:s=>s.attributes.claridad>=50},
+  {id:'nomada',emoji:'✈️',name:'Nómada',cond:s=>cntAttr(s,'aventura')>=5},
+  {id:'titan',emoji:'💪',name:'Titán',cond:s=>cntAttr(s,'salud')>=10},
+  {id:'conect',emoji:'🤝',name:'Conectado',cond:s=>s.attributes.conexion>=40},
+  {id:'leyend',emoji:'🏆',name:'Leyenda',cond:s=>Object.values(s.bosses).filter(b=>b.hp<=0).length>=7},
+  {id:'invent',emoji:'⚙️',name:'Inventor',cond:s=>s.attributes.ingenieria>=40},
+  {id:'libre',emoji:'💎',name:'Puro',cond:s=>cntType(s,'freedom')>=10},
+];
+
+const QUOTES = [
+  'Cada misión completada es una versión más fuerte de ti.',
+  'El héroe no espera el momento perfecto. Lo crea.',
+  'Los bosses más grandes viven en tu cabeza.',
+  'Un día sin progreso es solo eso. Mañana recomienza.',
+];
+
+function cntAttr(s,attr){ return Object.entries(s.missions).filter(([id,ms])=>ms.completed&&allM().find(m=>m.id===id)?.attr===attr).length; }
+function cntType(s,type){ return Object.entries(s.missions).filter(([id,ms])=>ms.completed&&allM().find(m=>m.id===id)?.type===type).length; }
+
+function defState(){
+  return {
+    player:{name:'Emiliano',level:1,xp:0,hp:100,streak:0,gold:0,lastActive:new Date().toDateString()},
+    attributes:{aventura:5,salud:5,ingenieria:5,conexion:5,claridad:5,legado:5},
+    missions:{},bosses:{},diary:[],
+    inventory:{streak_shield:0,xp_boost:0,hp_potion:0,penalty_absorb:0,mission_skip:0},
+    perks:{xp_boost_perm:false,double_attr:false,streak_x25:false},
+    activeBoosts:{xpDouble:0},
+    customMissions:[],
+  };
+}
+
+function load(){ try{ const r=localStorage.getItem('vIdeal_v4'); if(r)return{...defState(),...JSON.parse(r)}; }catch(e){} return defState(); }
+function save(){ try{ localStorage.setItem('vIdeal_v4',JSON.stringify(state)); }catch(e){} }
+
+let state=load(), mFilter='all', pendingFailId=null;
+
+function allM(){ return [...MISSIONS,...(state.customMissions||[])]; }
+function maxXP(lv){ if(lv<=10)return 100; if(lv<=30)return 250; if(lv<=60)return 500; return 1000; }
+function getTitle(lv){ if(lv<5)return 'Aventurero Novato'; if(lv<15)return 'Explorador Valiente'; if(lv<30)return 'Guerrero en Ascenso'; if(lv<50)return 'Héroe Emergente'; if(lv<80)return 'Campeón del Mundo'; return 'Leyenda Viviente'; }
+
+function addXP(amount, mid){
+  let xp=amount;
+  if(state.activeBoosts.xpDouble>0){ xp*=2; state.activeBoosts.xpDouble--; }
+  if(mid){ const m=allM().find(x=>x.id===mid); if(m&&m.attr==='claridad'&&state.perks.xp_boost_perm) xp=Math.round(xp*1.1); }
+  if(state.player.streak>=7) xp=Math.round(xp*(state.perks.streak_x25?2.5:2));
+  state.player.xp+=xp;
+  const mx=maxXP(state.player.level);
+  if(state.player.xp>=mx){ state.player.xp-=mx; state.player.level++; showLU(); }
+  return xp;
+}
+
+function showLU(){ document.getElementById('lut').textContent='¡NIVEL UP!'; document.getElementById('lus').textContent=`Nivel ${state.player.level} — ${getTitle(state.player.level)}`; document.getElementById('luo').classList.add('on'); }
+function closeLU(){ document.getElementById('luo').classList.remove('on'); }
+
+let ntimer;
+function notif(msg,type='i'){ const el=document.getElementById('notif'); el.textContent=msg; el.className='notif '+type; clearTimeout(ntimer); ntimer=setTimeout(()=>el.className='notif',3200); }
+
+function go(id,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('s-'+id).classList.add('on');
+  if(btn) btn.classList.add('on');
+  document.getElementById('screens').scrollTop=0;
+  if(id==='progress'){ renderAttrsDetail(); drawRadar(); renderBadges(); }
+  if(id==='missions') renderMissions();
+  if(id==='bosses') renderBosses();
+  if(id==='diary') renderDiary();
+  if(id==='shop') renderShop();
+}
+
+function updateHome(){
+  const p=state.player, mx=maxXP(p.level);
+  document.getElementById('h-name').textContent=p.name;
+  document.getElementById('h-title').textContent=getTitle(p.level);
+  document.getElementById('h-lvl').textContent=p.level;
+  document.getElementById('h-xpc').textContent=p.xp+' XP';
+  document.getElementById('h-xpm').textContent=mx+' XP';
+  document.getElementById('h-xpbar').style.width=Math.min(100,(p.xp/mx)*100)+'%';
+  document.getElementById('s-hp').textContent=p.hp;
+  document.getElementById('s-str').textContent=p.streak+'🔥';
+  document.getElementById('s-gld').textContent=p.gold;
+  document.getElementById('s-lvl2').textContent=p.level;
+  renderAttrsCompact('h-attrs');
+}
+
+function renderAttrsCompact(cid){
+  const c=document.getElementById(cid); if(!c)return;
+  c.innerHTML=ATTRS.map(a=>`<div class="arow"><span class="aicon">${a.icon}</span><span class="aname" style="color:${a.color};font-size:10px">${a.name}</span><div class="abw"><div class="ab" style="width:${state.attributes[a.key]}%;background:${a.color}"></div></div><span class="av" style="color:${a.color}">${state.attributes[a.key]}</span></div>`).join('');
+}
+function renderAttrsDetail(){
+  const c=document.getElementById('p-attrs'); if(!c)return;
+  c.innerHTML=ATTRS.map(a=>`<div class="arow"><span class="aicon">${a.icon}</span><span class="aname" style="color:${a.color}">${a.name}</span><div class="abw"><div class="ab" style="width:${state.attributes[a.key]}%;background:${a.color}"></div></div><span class="av" style="color:${a.color}">${state.attributes[a.key]}</span></div>`).join('');
+}
+
+function isLocked(m){
+  if(!m.sequential) return false;
+  if(state.inventory.mission_skip>0) return false;
+  return !(state.missions[m.sequential]?.completed);
+}
+
+function filterM(type,btn){ mFilter=type; document.querySelectorAll('.fbut').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); renderMissions(); }
+
+function renderMissions(){
+  const list=mFilter==='all'?allM():allM().filter(m=>m.type===mFilter);
+  const pending=allM().filter(m=>!state.missions[m.id]?.completed).length;
+  document.getElementById('m-pending').textContent=pending+' pendientes';
+  const tl={main:'Principal',side:'Secundaria',freedom:'Libertad',discovery:'Descubrimiento'};
+  const tc={main:'tm',side:'ts',freedom:'tf',discovery:'td'};
+  document.getElementById('mlist').innerHTML=list.map(m=>{
+    const ms=state.missions[m.id]||{progress:0,completed:false};
+    const locked=isLocked(m), done=ms.completed;
+    const pct=m.target>1?Math.min(100,(ms.progress/m.target)*100):(done?100:0);
+    const ac=ATTRS.find(a=>a.key===m.attr);
+    const xpBonus=state.player.streak>=7?(state.perks.streak_x25?' (x2.5🔥)':' (x2🔥)'):'';
+    const depM=m.sequential?allM().find(x=>x.id===m.sequential):null;
+    return `<div class="mitem${locked?' locked-by':''}">
+      <div class="mhdr">
+        <div class="mname" style="${done?'text-decoration:line-through;opacity:.55':''}">${done?'✅ ':locked?'🔒 ':''} ${m.name}</div>
+        <span class="mtype ${tc[m.type]}">${tl[m.type]}</span>
+      </div>
+      <div class="mdesc">${m.desc}</div>
+      <div class="mrews">
+        <span class="rp">+${m.xp} XP${xpBonus}</span>
+        <span class="rp" style="background:rgba(255,255,255,0.05);color:${ac?.color}">+${m.attrPts} ${ac?.name}</span>
+        <span class="rp" style="background:rgba(255,183,0,0.08)">+${m.gold}🪙</span>
+      </div>
+      ${m.target>1?`<div class="mprog" style="margin-top:7px"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:3px"><span>Progreso</span><span>${ms.progress||0}/${m.target}</span></div><div class="pbw"><div class="pb" style="width:${pct}%"></div></div></div>`:''}
+      <div class="date-badge">📅 ${m.dueDate}</div>
+      ${locked?`<div class="lock-banner">🔒 Primero completa: <strong style="color:var(--gold)">${depM?.name||m.sequential}</strong></div>`:''}
+      ${!done&&!locked?`<div class="penalty-info">☠️ Penalización si fallas: -${m.penaltyHp} HP · -${m.penaltyGold}🪙 · -${Object.values(m.penaltyAttr||{}).reduce((a,b)=>a+b,0)} atributos</div>`:''}
+      ${state.player.streak>=7&&!done&&!locked?`<div class="streak-bonus">🔥 Racha activa: XP x${state.perks.streak_x25?'2.5':'2'}</div>`:''}
+      ${!done&&!locked?`<button class="cbtn" onclick="completeM('${m.id}')">✓ Completar${m.target>1?' Etapa':''}</button>`:''}
+      ${!done&&!locked?`<button class="xbtn" onclick="openPenalty('${m.id}')">✗ Fallé esta misión</button>`:''}
+      ${done?`<div style="text-align:center;font-size:10px;color:var(--green);margin-top:7px">✅ Completada</div>`:''}
+    </div>`;
+  }).join('')||'<div style="text-align:center;color:var(--muted);font-size:12px;padding:20px">Sin misiones en esta categoría.</div>';
+}
+
+function completeM(id){
+  const m=allM().find(x=>x.id===id); if(!m)return;
+  if(!state.missions[id]) state.missions[id]={progress:0,completed:false};
+  const ms=state.missions[id]; if(ms.completed)return;
+  ms.progress++;
+  if(ms.progress>=m.target){
+    ms.completed=true;
+    const earned=addXP(m.xp,id);
+    state.attributes[m.attr]=Math.min(100,state.attributes[m.attr]+(state.perks.double_attr&&m.attr==='salud'?m.attrPts*2:m.attrPts));
+    state.player.gold+=m.gold;
+    state.diary.unshift({date:new Date().toLocaleDateString('es-MX'),event:`Misión completada: ${m.name}`,reflection:'',xp:earned});
+    checkStreak(); checkBosses(); save();
+    notif(`⚔️ +${earned} XP · +${m.attrPts} ${m.attr}`,'s');
+  } else {
+    save(); notif(`Etapa ${ms.progress}/${m.target} completada`,'i');
+  }
+  updateHome(); renderMissions();
+}
+
+function openPenalty(id){
+  const m=allM().find(x=>x.id===id); if(!m)return;
+  pendingFailId=id;
+  const hasAbsorb=state.inventory.penalty_absorb>0;
+  document.getElementById('pmdesc').innerHTML=`<strong style="color:var(--txt)">${m.name}</strong><br><br>${hasAbsorb?'<span style="color:var(--green)">🎁 Tienes un Absorbente — la penalización será cancelada automáticamente.</span>':'Consecuencias:<br>• -'+m.penaltyHp+' HP<br>• -'+m.penaltyGold+' Oro<br>• -'+Object.entries(m.penaltyAttr||{}).map(([k,v])=>v+' '+k).join(', ')+' atributos'}`;
+  document.getElementById('pmo').classList.add('on');
+}
+function closePenalty(){ document.getElementById('pmo').classList.remove('on'); pendingFailId=null; }
+
+function confirmFail(){
+  if(!pendingFailId)return;
+  const m=allM().find(x=>x.id===pendingFailId); if(!m){closePenalty();return;}
+  if(state.inventory.penalty_absorb>0){
+    state.inventory.penalty_absorb--;
+    notif('⚗️ Penalización absorbida','s');
+  } else {
+    state.player.hp=Math.max(0,state.player.hp-m.penaltyHp);
+    state.player.gold=Math.max(0,state.player.gold-m.penaltyGold);
+    Object.entries(m.penaltyAttr||{}).forEach(([a,p])=>{ state.attributes[a]=Math.max(0,state.attributes[a]-p); });
+    if(m.type==='freedom'){
+      if(state.inventory.streak_shield>0){ state.inventory.streak_shield--; notif('☠️ Caíste — racha protegida por el escudo 🛡️','w'); }
+      else { state.player.streak=0; notif(`☠️ -${m.penaltyHp} HP · -${m.penaltyGold} Oro · racha reiniciada`,'w'); }
+    } else { notif(`☠️ -${m.penaltyHp} HP · -${m.penaltyGold} Oro`,'w'); }
+    state.diary.unshift({date:new Date().toLocaleDateString('es-MX'),event:`❌ Fallida: ${m.name}`,reflection:'Una caída no es el viaje. Levántate.',xp:0});
+  }
+  if(!state.missions[pendingFailId]) state.missions[pendingFailId]={progress:0,completed:false};
+  state.missions[pendingFailId].failed=true;
+  closePenalty(); save(); updateHome(); renderMissions();
+}
+
+function checkStreak(){
+  const t=new Date().toDateString(), y=new Date(Date.now()-86400000).toDateString();
+  if(state.player.lastActive!==t){ state.player.streak=state.player.lastActive===y?state.player.streak+1:1; state.player.lastActive=t; }
+}
+
+function checkBosses(){
+  const cl=cntAttr(state,'claridad');
+  if(cl>=5&&!state.bosses['b001']){ state.bosses['b001']={hp:100}; notif('👻 El Fantasma de la Duda despertó','w'); }
+  if(state.bosses['b001']){ state.bosses['b001'].hp=Math.max(0,100-cl*10); }
+  if(state.missions['m003']?.completed&&!state.bosses['b004']) state.bosses['b004']={hp:100};
+  if(state.missions['m012']?.completed){ ['b003','b007'].forEach(id=>{ if(!state.bosses[id]) state.bosses[id]={hp:100}; }); }
+  if(state.attributes.conexion>=40&&!state.bosses['b005']) state.bosses['b005']={hp:100};
+  if(state.attributes.salud>=40&&!state.bosses['b006']) state.bosses['b006']={hp:100};
+  if(state.player.level>=5&&state.bosses['b001']?.hp<=0&&!state.bosses['b002']) state.bosses['b002']={hp:100};
+}
+
+function renderShop(){
+  document.getElementById('shop-gold').textContent=state.player.gold;
+  document.getElementById('shopgrid').innerHTML=SHOP_ITEMS.map(item=>{
+    const qty=state.inventory[item.id]||0;
+    const owned=item.type==='permanent'&&state.perks[item.id];
+    const canBuy=state.player.gold>=item.price&&!owned;
+    return `<div class="shop-item ${owned?'owned':''}">
+      <div class="sicon">${item.icon}</div>
+      <div class="sname">${item.name}</div>
+      <div class="sdesc">${item.desc}</div>
+      <div class="sprice">🪙 ${item.price}${item.type==='consumable'&&qty>0?` · x${qty} en inventario`:''}</div>
+      ${owned?`<button class="sbuy act" disabled>✅ Activo</button>`:`<button class="sbuy" ${canBuy?'':'disabled'} onclick="buyItem('${item.id}')">${canBuy?'Comprar':'Sin oro suficiente'}</button>`}
+    </div>`;
+  }).join('');
+}
+
+function buyItem(id){
+  const item=SHOP_ITEMS.find(x=>x.id===id); if(!item||state.player.gold<item.price)return;
+  state.player.gold-=item.price;
+  if(item.type==='permanent'){ state.perks[id]=true; notif(`✅ ${item.name} activo permanentemente`,'s'); }
+  else if(id==='hp_potion'){ state.player.hp=Math.min(100,state.player.hp+30); notif(`🧪 HP restaurado a ${state.player.hp}`,'s'); }
+  else if(id==='xp_boost'){ state.activeBoosts.xpDouble=(state.activeBoosts.xpDouble||0)+3; notif('⚡ Próximas 3 misiones XP x2','s'); }
+  else { state.inventory[id]=(state.inventory[id]||0)+1; notif(`🛒 ${item.name} añadido al inventario`,'i'); }
+  save(); renderShop(); updateHome();
+}
+
+function renderBosses(){
+  const labels={available:'⚠️ Disponible',in_progress:'⚔️ En Combate',defeated:'💀 Derrotado',locked:'🔒 Bloqueado'};
+  const colors={available:'var(--red)',in_progress:'var(--gold)',defeated:'var(--green)',locked:'var(--muted)'};
+  document.getElementById('blist').innerHTML=BOSSES.map(b=>{
+    const bs=state.bosses[b.id];
+    const status=bs?(bs.hp<=0?'defeated':'in_progress'):b.defStatus;
+    const hp=bs?bs.hp:100;
+    return `<div class="bcard ${status}">
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:9px">
+        <span style="font-size:30px">${b.emoji}</span>
+        <div><div style="font-size:14px;font-weight:600">${b.name}</div><div style="font-size:10px;color:${colors[status]}">${labels[status]}</div></div>
+      </div>
+      <div class="bhpw"><div class="bhp" style="width:${hp}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:6px"><span>HP del Boss</span><span>${hp}/100</span></div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.4">${b.desc}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px">Requisito: ${b.req}</div>
+      ${status==='available'?`<button class="cbtn" style="margin-top:8px" onclick="fightBoss('${b.id}')">⚔️ Aceptar el Desafío</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function fightBoss(id){
+  if(!state.bosses[id]) state.bosses[id]={hp:100};
+  state.bosses[id].hp=Math.max(0,state.bosses[id].hp-20);
+  state.player.hp=Math.max(0,state.player.hp-10);
+  notif('⚔️ Combate iniciado. Completa misiones para reducir HP.','w');
+  save(); renderBosses(); updateHome();
+}
+
+function renderDiary(){
+  const c=document.getElementById('dentries');
+  if(!state.diary.length){c.innerHTML='<div style="text-align:center;color:var(--muted);font-size:12px;padding:20px">Completa misiones para escribir tu historia.</div>';return;}
+  c.innerHTML=state.diary.slice(0,20).map(e=>`<div class="dentry"><div class="ddate">${e.date}${e.xp?` · +${e.xp} XP`:''}</div><div class="devent">${e.event}</div>${e.reflection?`<div class="drefl">${e.reflection}</div>`:''}</div>`).join('');
+}
+
+function saveDiary(){
+  const el=document.getElementById('diaryinput'); const t=el.value.trim(); if(!t)return;
+  const earned=addXP(25); state.diary.unshift({date:new Date().toLocaleDateString('es-MX'),event:'Reflexión del Héroe',reflection:t,xp:earned});
+  el.value=''; save(); renderDiary(); updateHome(); notif('📖 Reflexión guardada +'+earned+' XP','s');
+}
+
+function drawRadar(){
+  const canvas=document.getElementById('radar'); if(!canvas)return;
+  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=Math.min(W,H)*0.35,n=ATTRS.length;
+  ctx.clearRect(0,0,W,H);
+  for(let r=0.25;r<=1;r+=0.25){ctx.beginPath();for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2;i===0?ctx.moveTo(cx+R*r*Math.cos(a),cy+R*r*Math.sin(a)):ctx.lineTo(cx+R*r*Math.cos(a),cy+R*r*Math.sin(a));}ctx.closePath();ctx.strokeStyle='rgba(255,255,255,0.07)';ctx.stroke();}
+  for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.strokeStyle='rgba(255,255,255,0.09)';ctx.stroke();}
+  ATTRS.forEach((at,i)=>{const a=(i/n)*Math.PI*2-Math.PI/2;ctx.fillStyle=at.color;ctx.font='13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(at.icon,cx+(R+15)*Math.cos(a),cy+(R+15)*Math.sin(a));});
+  ctx.beginPath();
+  ATTRS.forEach((at,i)=>{const a=(i/n)*Math.PI*2-Math.PI/2;const v=state.attributes[at.key]/100;i===0?ctx.moveTo(cx+R*v*Math.cos(a),cy+R*v*Math.sin(a)):ctx.lineTo(cx+R*v*Math.cos(a),cy+R*v*Math.sin(a));});
+  ctx.closePath();ctx.fillStyle='rgba(255,183,0,0.14)';ctx.fill();ctx.strokeStyle='rgba(255,183,0,0.65)';ctx.lineWidth=1.5;ctx.stroke();
+  ATTRS.forEach((at,i)=>{const a=(i/n)*Math.PI*2-Math.PI/2;const v=state.attributes[at.key]/100;ctx.beginPath();ctx.arc(cx+R*v*Math.cos(a),cy+R*v*Math.sin(a),3,0,Math.PI*2);ctx.fillStyle=at.color;ctx.fill();});
+}
+
+function renderBadges(){
+  const c=document.getElementById('badges'); if(!c)return;
+  c.innerHTML=BADGES_DEF.map(b=>{const earned=b.cond(state);return`<div class="bi ${earned?'earned':''}"><div style="font-size:20px;${earned?'':'filter:grayscale(1);opacity:.4'}">${b.emoji}</div><div class="binm">${b.name}</div></div>`;}).join('');
+}
+
+async function getAI(){
+  const el=document.getElementById('h-comp'); el.style.color='var(--muted)'; el.style.fontStyle='italic'; el.textContent='Consultando el oráculo...';
+  const p=state.player,a=state.attributes;
+  const completed=Object.values(state.missions).filter(m=>m.completed).length;
+  const low=ATTRS.reduce((x,y)=>a[x.key]<a[y.key]?x:y).name;
+  // Build compact summary — never send full state
+  const summary=`Nivel ${p.level}, HP ${p.hp}/100, racha ${p.streak} días, ${completed} misiones completadas. Atributo más bajo: ${low}. Aventura ${a.aventura} Salud ${a.salud} Ingeniería ${a.ingenieria} Conexión ${a.conexion} Claridad ${a.claridad} Legado ${a.legado}.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:180,messages:[{role:'user',content:`Eres el Narrador Épico de un RPG de vida real para Emiliano. ${summary} Da un mensaje motivador épico y personalizado de máximo 3 líneas. Tono: narrador dark fantasy. Habla directamente a Emiliano.`}]})});
+    const data=await res.json();
+    el.style.color=''; el.style.fontStyle='';
+    el.textContent=data.content?.map(c=>c.text||'').join('')||'El oráculo guarda silencio.';
+  }catch(e){ el.style.color=''; el.style.fontStyle=''; el.textContent='El héroe que actúa no necesita validación. Ve y completa tu próxima misión.'; }
+}
+
+function openGenModal(){ document.getElementById('gmo').classList.add('on'); document.getElementById('gmresult').style.display='none'; }
+function closeGenModal(){ document.getElementById('gmo').classList.remove('on'); }
+
+async function generateMissions(){
+  const input=document.getElementById('gminput').value.trim(); if(!input)return;
+  const btn=document.getElementById('gmbtn'); btn.textContent='Generando...'; btn.disabled=true;
+  const result=document.getElementById('gmresult'); result.style.display='block'; result.textContent='Analizando tu situación...';
+  const a=state.attributes;
+  // Compact summary only
+  const summary=`Aventura ${a.aventura} Salud ${a.salud} Ingeniería ${a.ingenieria} Conexión ${a.conexion} Claridad ${a.claridad} Legado ${a.legado}. Nivel ${state.player.level}.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:`Eres el Game Master de un RPG de vida real para Emiliano (Inventor-Aventurero Minimalista, mecatrónico). Situación actual: "${input}". Stats: ${summary}. Genera 3 misiones PERSONALIZADAS a su situación en JSON válido. Sin markdown, sin backticks, solo JSON. Formato: [{"id":"g${Date.now()}1","name":"nombre épico","type":"side","attr":"salud","attrPts":10,"xp":60,"gold":15,"desc":"descripción muy específica","target":1,"dueDate":"en X días","sequential":null,"penaltyHp":10,"penaltyGold":15,"penaltyAttr":{"salud":5}},...]`}]})});
+    const data=await res.json();
+    const text=data.content?.map(c=>c.text||'').join('')||'[]';
+    try{
+      const missions=JSON.parse(text.replace(/```json|```/g,'').trim());
+      if(!state.customMissions) state.customMissions=[];
+      missions.forEach(m=>{ m.id='g'+Date.now()+'_'+Math.random().toString(36).substr(2,4); state.customMissions.push(m); });
+      save();
+      result.innerHTML='<strong style="color:var(--green)">✅ '+missions.length+' misiones añadidas</strong><br><br>'+missions.map(m=>`<strong>${m.name}</strong><br><span style="color:var(--muted)">${m.desc}</span>`).join('<br><br>');
+      notif('🗺️ '+missions.length+' nuevas misiones creadas','s');
+    }catch(e){ result.textContent='Misiones generadas. Revisa la pestaña Misiones.'; }
+  }catch(e){ result.textContent='Error de conexión. Intenta de nuevo.'; }
+  btn.textContent='✦ Generar'; btn.disabled=false;
+}
+
+// PWA install prompt
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; showInstallBanner(); });
+function showInstallBanner(){
+  document.getElementById('install-banner-wrap').innerHTML=`<div class="install-banner"><div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--blue)">Instalar como App</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Accede desde tu pantalla de inicio</div></div><button onclick="installPWA()">Instalar</button></div>`;
+}
+async function installPWA(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  if(outcome==='accepted') document.getElementById('install-banner-wrap').innerHTML='';
+  deferredPrompt=null;
+}
+
+function init(){
+  document.getElementById('ddate').textContent=new Date().toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+  document.getElementById('dquote').textContent=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  checkStreak(); checkBosses(); save(); updateHome(); getAI();
+}
+init();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");}</script>
+</body>
+</html>
